@@ -82,6 +82,7 @@ export default function App() {
   const [boxes, setBoxes] = useState(Array(9).fill(null));
   const [attempts, setAttempts] = useState(0);
   const [showWinModal, setShowWinModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Admin State
   const [adminEmail, setAdminEmail] = useState('');
@@ -281,7 +282,14 @@ export default function App() {
                   </div>
                 </div>
 
-                <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); setStep('success'); }}>
+                <form className="space-y-6" onSubmit={(e) => { 
+                  e.preventDefault(); 
+                  setIsSubmitting(true);
+                  setTimeout(() => {
+                    setIsSubmitting(false);
+                    setStep('success'); 
+                  }, 1500);
+                }}>
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">First Name</label>
@@ -385,9 +393,19 @@ export default function App() {
 
                   <button 
                     type="submit"
-                    className="w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-5 rounded-2xl shadow-lg shadow-fuchsia-200 transition-all transform hover:-translate-y-1 active:scale-95 text-lg"
+                    disabled={isSubmitting}
+                    className="w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-5 rounded-2xl shadow-lg shadow-fuchsia-200 transition-all transform hover:-translate-y-1 active:scale-95 text-lg disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
-                    Claim My Reward
+                    {isSubmitting ? (
+                      <>
+                        <motion.div 
+                          animate={{ rotate: 360 }}
+                          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+                          className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
+                        />
+                        Processing...
+                      </>
+                    ) : 'Claim My Reward'}
                   </button>
                 </form>
               </div>
@@ -399,19 +417,21 @@ export default function App() {
               key="success"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-3xl shadow-xl p-12 text-center"
+              className="bg-white rounded-3xl shadow-xl p-12 text-center border-t-4 border-red-500"
             >
-              <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
-                <CheckCircle2 className="w-12 h-12 text-green-600" />
+              <div className="w-24 h-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-8">
+                <X className="w-12 h-12 text-red-600" />
               </div>
-              <h2 className="text-4xl font-extrabold mb-4">Order Confirmed!</h2>
+              <h2 className="text-4xl font-extrabold mb-4 text-red-600">Transaction Failed</h2>
               <p className="text-gray-600 mb-8 text-lg">
-                Your Dyson Supersonic™ is being prepared for shipment. You will receive a confirmation email shortly with your tracking number.
+                We're sorry, but your transaction could not be processed at this time. Please check your payment details and try again, or use a different card.
               </p>
-              <div className="bg-gray-50 p-6 rounded-2xl inline-block">
-                <p className="text-sm font-bold text-gray-400 uppercase mb-1">Estimated Delivery</p>
-                <p className="text-xl font-extrabold">April 12 - April 15, 2026</p>
-              </div>
+              <button 
+                onClick={() => setStep('form')}
+                className="bg-gray-900 text-white font-bold py-4 px-8 rounded-xl hover:bg-black transition-all"
+              >
+                Try Again
+              </button>
             </motion.div>
           )}
 
